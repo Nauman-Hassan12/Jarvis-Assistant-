@@ -1,0 +1,62 @@
+# config/tool_allowlist.yaml
+
+tools:
+  open_vscode:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe
+
+  send_whatsapp_message:
+    enabled: true
+    requires_confirmation: false
+    permission_level: moderate
+
+  open_url:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe
+
+  web_search:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe
+
+  control_music:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe
+
+  open_file:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe
+
+  search_files:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe
+
+  move_file:
+    enabled: true
+    requires_confirmation: true    # Moving files is reversible but surprising
+    permission_level: moderate
+
+  volume_control:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe
+
+  lock_screen:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe
+
+  shutdown:
+    enabled: true
+    requires_confirmation: true    # Irreversible — always confirm
+    permission_level: dangerous
+
+  generate_document:
+    enabled: true
+    requires_confirmation: false
+    permission_level: safe

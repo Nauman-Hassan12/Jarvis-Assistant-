@@ -1,0 +1,121 @@
+# config/settings.yaml
+# All values here can be overridden by the user.
+# Loaded once at startup via: yaml.safe_load(open("config/settings.yaml"))
+# Never access settings directly in tools — always pass them in __init__.
+
+# ─────────────────────────────────────────────────────────────────────────────
+jarvis:
+  name: "Jarvis"                      # Used in TTS greetings and logging
+  wake_word: "hey_jarvis"             # OpenWakeWord model name
+  startup_greeting: true              # Say "JARVIS online" at startup
+  startup_greeting_text: "JARVIS online. Ready."
+
+# ─────────────────────────────────────────────────────────────────────────────
+voice:
+  microphone_index: null              # null = system default. Integer = specific mic index.
+  sample_rate: 16000                  # Must be 16000. Required by Whisper and Resemblyzer.
+  channels: 1                         # Mono. Do not change.
+  silence_threshold: 0.01             # RMS amplitude. Below this = silence.
+  silence_duration_sec: 1.5           # Seconds of silence before recording stops.
+  max_recording_sec: 10               # Hard timeout for command recording.
+  wake_word_chunk_size: 1280          # Audio chunk size for OpenWakeWord. Do not change.
+  wake_word_cooldown_sec: 2.0         # Seconds before wake word re-arms after detection.
+
+# ─────────────────────────────────────────────────────────────────────────────
+speaker_verification:
+  enabled: true                       # Set false only for testing/development
+  threshold: 0.75                     # Cosine similarity [0.0–1.0]. 0.75 = balanced.
+  enrollment_samples: 3               # How many recordings to average at enrollment.
+  enrollment_duration_sec: 3.0        # How long each enrollment recording is.
+  verification_audio_sec: 2.5         # How much audio to capture for verification check.
+  pin_fallback_enabled: true          # Allow PIN entry if voice fails 3 times.
+  pin: "1234"                         # Change this. Stored as plain text (local-only system).
+  consecutive_failures_before_pin: 3  # How many failed verifications before showing PIN prompt.
+
+# ─────────────────────────────────────────────────────────────────────────────
+stt:
+  model: "base"                       # Whisper model size: tiny|base|small|medium|large
+                                      # base = 140MB, recommended for development.
+                                      # small = 244MB, better accuracy if CPU allows.
+  language: "en"                      # Force language to skip detection. null = auto.
+  beam_size: 5                        # Beam search width. Higher = more accurate, slower.
+  vad_filter: true                    # Skip silent audio segments. Keep true.
+
+# ─────────────────────────────────────────────────────────────────────────────
+tts:
+  rate: 175                           # Words per minute. 150–200 is comfortable.
+  volume: 0.9                         # 0.0–1.0
+  voice_id: null                      # null = system default. Run pyttsx3 to list available voices.
+  max_text_length: 100                # Characters. Text longer than this is truncated.
+
+# ─────────────────────────────────────────────────────────────────────────────
+llm:
+  provider: "ollama"                  # "openai" or "ollama"
+
+  # OpenAI settings (used when provider = "openai")
+  openai_model_intent: "gpt-4o-mini"  # For intent parsing. Fast and cheap.
+  openai_model_planning: "gpt-4o"     # For document generation and task planning.
+  # API key is in .env as OPENAI_API_KEY — never put it here.
+
+  # Ollama settings (Phase 5, used when provider = "ollama")
+  ollama_model: "llama3.2"             # Local model name. Run: ollama pull llama3.2
+  ollama_base_url: "http://localhost:11434"
+
+  # Shared settings
+  request_timeout_sec: 120            # Seconds before giving up on LLM call.
+  max_retries: 3                      # Retry attempts on timeout or server error.
+  retry_backoff_sec: [1, 2, 4]        # Wait times between retries (exponential).
+  min_confidence_threshold: 0.6       # LLM intent confidence below this = intent unknown.
+
+# ─────────────────────────────────────────────────────────────────────────────
+knowledge:
+  indexed_folders:
+    - "~/Desktop"
+    - "~/Documents"
+    - "~/Downloads"
+    - "~/Projects"
+  allowed_extensions:
+    - ".pdf"
+    - ".docx"
+    - ".txt"
+    - ".md"
+    - ".py"
+    - ".xlsx"
+    - ".pptx"
+    - ".csv"
+  min_file_size_bytes: 100
+  embedding_model: "all-MiniLM-L6-v2"  # Do not change without re-indexing all files.
+  index_on_startup: true               # Re-index existing files when JARVIS starts.
+  min_search_score: 0.30               # Ignore search results below this relevance.
+  auto_open_if_score_above: 0.70       # Open file immediately if top result score > this.
+
+# ─────────────────────────────────────────────────────────────────────────────
+gui:
+  overlay_position: "bottom-right"    # top-right | top-left | bottom-right | bottom-left
+  overlay_opacity: 0.90               # 0.0–1.0
+  overlay_width_px: 320
+  overlay_height_px: 120
+  overlay_auto_hide_sec: 3            # Hide overlay this many seconds after returning to IDLE.
+
+# ─────────────────────────────────────────────────────────────────────────────
+push_to_talk:
+  enabled: true
+  hotkey: "<ctrl>+<space>"            # pynput hotkey string.
+  bypass_verification: false          # If true, PTT skips speaker verification entirely.
+
+# ─────────────────────────────────────────────────────────────────────────────
+documents:
+  output_folder: "~/Desktop"          # Where generated .docx files are saved.
+  open_after_generate: false          # Automatically open document after creating it.
+  add_jarvis_footer: true             # Add "Generated by JARVIS · date" footer.
+
+# ─────────────────────────────────────────────────────────────────────────────
+logging:
+  file_log_level: "DEBUG"             # DEBUG | INFO | WARNING | ERROR
+  console_log_level: "WARNING"        # Usually WARNING — only errors shown in terminal.
+  retention_days: 7                   # Delete log files older than this.
+
+# ─────────────────────────────────────────────────────────────────────────────
+database:
+  path: "jarvis.db"                   # SQLite database file path. Relative to project root.
+  schema_path: "config/schema.sql"
